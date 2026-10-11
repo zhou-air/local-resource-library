@@ -25,4 +25,4 @@
 
 界面和 MCP 共用 Core 中的 TransferResources、ChangeResourceProjectsBatch 和 ImportReferences。每次批量操作及每次撤销/重做均使用 SQLite 事务。关联版本表及 SQLite 触发器记录关联变化，即使外部先删除再加回同一关联也能拒绝旧撤销；历史冲突时清除过期历史，保留当前数据。原有表、结构版本及 Item/File/Project ID 保留。
 
-本次按用户选择只修改源码，dist 与已安装 MCP 运行版保持原版本。功能检查使用临时文件和独立数据库，不向个人资源库写入测试数据。
+本机运行版位于 dist/LocalResourceLibrary-WinUI-win-x64，运行 ZIP 和源码 ZIP 同在 dist。独立安装的 MCP 由 publish-mcp.ps1 单独更新。功能检查使用临时文件和独立数据库，不向个人资源库写入测试数据。
