@@ -29,5 +29,19 @@
     <PackageReference Include="QRCoder" Version="1.7.0" />
     <ProjectReference Include="..\LocalResourceLibrary.Core\LocalResourceLibrary.Core.csproj" />
     <ProjectReference Include="..\LocalResourceLibrary.Lan\LocalResourceLibrary.Lan.csproj" />
+    <ProjectReference Include="..\LocalResourceLibrary.Clothesline\LocalResourceLibrary.Clothesline.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
+  <Target Name="CopyClotheslineCompanion" AfterTargets="Build">
+    <MSBuild Projects="$(MSBuildProjectDirectory)\..\LocalResourceLibrary.Clothesline\LocalResourceLibrary.Clothesline.csproj"
+             Targets="GetTargetPath" Properties="Configuration=$(Configuration);Platform=$(Platform);RuntimeIdentifier=win-x64">
+      <Output TaskParameter="TargetOutputs" ItemName="ClotheslineTargetAssembly" />
+    </MSBuild>
+    <PropertyGroup>
+      <ClotheslineOutputDirectory>@(ClotheslineTargetAssembly->'%(RootDir)%(Directory)')</ClotheslineOutputDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <ClotheslineFiles Include="$(ClotheslineOutputDirectory)**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ClotheslineFiles)" DestinationFiles="@(ClotheslineFiles->'$(TargetDir)clothesline\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

@@ -4,7 +4,7 @@
 
 A Windows local resource library built with WinUI 3. Add aliases, descriptions, notes, and project memberships to files, folders, and URLs, with local search, eight view modes, natural sorting, and Chinese/English UI.
 
-**Files stay where they are.** Adding a file or folder stores its absolute path and, when supported on Windows, its volume identity and File ID, without copying, moving, or storing its contents. URLs use the same Item model and SQLite library, with optional cached website icons. Each item has a permanent Item ID independent of its path. One resource can belong to several logical projects, all referencing the same item. WinUI 3 is the project’s desktop frontend.
+**Files stay where they are.** Adding a file or folder stores its absolute path and, when supported on Windows, its volume identity and File ID, without copying, moving, or storing its contents. URLs use the same Item model and SQLite library, with optional cached website icons. Each item has a permanent Item ID independent of its path. One resource can belong to several logical projects, all referencing the same item. The main library uses WinUI 3; a separate WPF companion supplies the transparent desktop clothesline.
 
 Resource marquee selection, batch drag/drop, Copy/Cut/Paste and 100-step session Undo/Redo share the existing Core service. See [resource interactions](docs/resource-interactions.md).
 
@@ -119,9 +119,11 @@ dotnet run --project tests/LocalResourceLibrary.CoreConcurrencyChecks
 dotnet run --project tests/LocalResourceLibrary.McpChecks
 dotnet run --project tests/LocalResourceLibrary.ResourceInteractionChecks
 dotnet run --project tests/LocalResourceLibrary.LanChecks
+dotnet run --project tests/LocalResourceLibrary.ClotheslineChecks
+dotnet run --project tests/LocalResourceLibrary.ClotheslineUiChecks
 ```
 
-These seven executable check projects cover Core behavior, browsing models, URL fetching/edit drafts, database concurrency, real stdio MCP calls, resource interactions and LAN HTTP behavior. They do not establish complete UI, real-tablet connectivity, live website availability, or visual coverage.
+These nine executable check projects cover Core behavior, browsing models, URL fetching/edit drafts, database concurrency, real stdio MCP calls, resource interactions, LAN HTTP behavior, and clothesline memberships, reveal states, elastic motion, and window behavior. They do not establish complete UI, real-tablet connectivity, live website availability, or visual coverage. Native clothesline verification is reported separately.
 
 Publish a self-contained Windows x64 release:
 
@@ -158,3 +160,8 @@ The theme follows Windows light/dark settings, with no in-app theme switch. Mica
 This project's original source code is licensed under the **GNU General Public License v3.0 only (GPL-3.0-only)**. See [LICENSE](LICENSE) for the full text. Copyright (C) 2026 zhou-air.
 
 Third-party components retain their own licenses; see [third-party notices](THIRD-PARTY-NOTICES.md) and the [WinUI dependency notices (Chinese)](docs/winui-third-party-notices.md).
+
+
+## Desktop clothesline
+
+The library now starts a transparent WPF companion at the primary screen top. Drop files/folders onto the top edge, or choose Hang on clothesline in the library. Ctrl+Alt+L toggles the shelf. Native file drops expose original paths and preserve memberships. See [usage and architecture](docs/clothesline.md), [reference research](docs/clothesline-references.md), and [actual verification](docs/clothesline-verification.md).

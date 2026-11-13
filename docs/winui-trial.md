@@ -2,11 +2,13 @@
 
 日期：2026-10-21
 
-本项目使用 WinUI 3 桌面界面，通过同一个 Item 模型和 SQLite 核心登记本地文件、文件夹和网址。添加物理资源保存路径，并在 Windows 支持时保存文件的卷标识与 File ID，不复制、移动或保存文件内容；网址保存完整 URL 和可选网站图标，不保存网页正文。资源的永久 Item ID 与目标独立。[WinUI 3](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/) 是 Windows App SDK 提供的原生桌面 UI 框架。
+主资源库使用 WinUI 3 桌面界面，桌面晾衣绳使用独立 WPF 伴随程序，使用同一个 Item 模型和 SQLite 核心登记本地文件、文件夹和网址。添加物理资源保存路径，并在 Windows 支持时保存文件的卷标识与 File ID，不复制、移动或保存文件内容；网址保存完整 URL 和可选网站图标，不保存网页正文。资源的永久 Item ID 与目标独立。[WinUI 3](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/) 是 Windows App SDK 提供的原生桌面 UI 框架。
 
 资源归属现通过拖拽、复制、剪切和粘贴管理，详情栏不再提供项目复选框。框选与撤销用法见[资源交互说明](resource-interactions.md)。
 
 工具栏「局域网预览」可查看服务状态、复制带配对信息的接收地址、扫码连接以及启停服务。服务默认随应用启动；右键单个 HTML、图片、PDF、文本或网址，选择「发送到平板」，平板接收页面实时显示可在浏览器新标签页打开的链接。没有设备连接时可先排队，重连恢复当前会话。见[完整连接方法与限制](lan-preview.md)。
+
+桌面顶部晾衣绳随程序启动，Ctrl+Alt+L 唤出。文件、文件夹、图片和网址共享资源库中的固定「晾衣绳」项目，取下仅解除挂载。详见[晾衣绳使用说明](clothesline.md)。
 
 ## 启动与数据
 

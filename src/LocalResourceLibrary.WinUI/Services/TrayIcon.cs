@@ -22,6 +22,8 @@ internal sealed class TrayIcon : IDisposable
 
     public event Action? RestoreRequested;
     public event Action? ExitRequested;
+    public event Action? ClotheslineShowRequested;
+    public event Action? ClotheslineHideRequested;
 
     public TrayIcon(string instanceKey, string iconPath, string title, string openText, string exitText)
     {
@@ -119,6 +121,8 @@ internal sealed class TrayIcon : IDisposable
         try
         {
             AppendMenuW(menu, 0, 1, _openText);
+            AppendMenuW(menu, 0, 3, "展开晾衣绳 / Show clothesline");
+            AppendMenuW(menu, 0, 4, "收起晾衣绳 / Hide clothesline");
             AppendMenuW(menu, 0x800, 0, null);
             AppendMenuW(menu, 0, 2, _exitText);
             SetMenuDefaultItem(menu, 1, false);
@@ -131,6 +135,8 @@ internal sealed class TrayIcon : IDisposable
             PostMessageW(window, 0, IntPtr.Zero, IntPtr.Zero);
             if (command == 1) RestoreRequested?.Invoke();
             else if (command == 2) ExitRequested?.Invoke();
+            else if (command == 3) ClotheslineShowRequested?.Invoke();
+            else if (command == 4) ClotheslineHideRequested?.Invoke();
         }
         finally { DestroyMenu(menu); }
     }

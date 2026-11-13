@@ -64,6 +64,11 @@ public sealed partial class MainWindow
 
     private async Task DeleteResourcesAsync(string[] ids)
     {
+        if (_vm.CurrentProjectId == LocalResourceLibrary.Core.ClotheslineProject.Id)
+        {
+            await UnmountSelectionFromClotheslineAsync(ids);
+            return;
+        }
         if (ids.Length == 0 || !await EnsureEditsAsync()) return;
         var selected = _vm.Snapshot.Items.Where(item => ids.Contains(item.Id)).ToArray();
         if (selected.Length == 0) return;
@@ -143,17 +148,25 @@ public sealed partial class MainWindow
         }
         if (row != null && ids.Length > 0)
         {
+            menu.Items.Add(MenuItem(_text["MountClothesline"], "ResourceMountClotheslineMenu",
+                async (_, _) => await MountSelectionToClotheslineAsync(ids)));
             menu.Items.Add(MenuItem(Label("复制", "Copy"), "ResourceCopyMenu", CopyResources_Click, Symbol.Copy));
             menu.Items.Add(MenuItem(Label("剪切", "Cut"), "ResourceCutMenu", CutResources_Click, Symbol.Cut));
             var copyKey = _vm.SelectedRows.All(selected => selected.IsUrl) ? "CopyUrl" :
                 _vm.SelectedRows.Any(selected => selected.IsUrl) ? "CopyTargets" : "CopyPath";
             menu.Items.Add(MenuItem(_text[copyKey], "ResourceCopyPathsMenu", CopyPath_Click, Symbol.Copy));
             menu.Items.Add(new MenuFlyoutSeparator());
-            if (_vm.CurrentProjectId is { } projectId)
-                menu.Items.Add(MenuItem(_text["RemoveFromProject"], "ResourceRemoveProjectMenu",
-                    async (_, _) => await RemoveSelectionFromProjectAsync(ids, projectId)));
-            menu.Items.Add(MenuItem(_text["DeleteResources"], "ResourceDeleteMenu",
-                async (_, _) => await DeleteResourcesAsync(ids), Symbol.Delete));
+            if (_vm.CurrentProjectId == LocalResourceLibrary.Core.ClotheslineProject.Id)
+                menu.Items.Add(MenuItem(_text["UnmountClothesline"], "ResourceUnmountClotheslineMenu",
+                    async (_, _) => await UnmountSelectionFromClotheslineAsync(ids)));
+            else
+            {
+                if (_vm.CurrentProjectId is { } projectId)
+                    menu.Items.Add(MenuItem(_text["RemoveFromProject"], "ResourceRemoveProjectMenu",
+                        async (_, _) => await RemoveSelectionFromProjectAsync(ids, projectId)));
+                menu.Items.Add(MenuItem(_text["DeleteResources"], "ResourceDeleteMenu",
+                    async (_, _) => await DeleteResourcesAsync(ids), Symbol.Delete));
+            }
             menu.Items.Add(new MenuFlyoutSeparator());
         }
         var paste = MenuItem(Label("粘贴", "Paste"), "ResourcePasteMenu", PasteResources_Click, Symbol.Paste);
@@ -199,6 +212,13 @@ public sealed partial class MainWindow
             var paste = MenuItem(Label("粘贴", "Paste"), "ProjectPasteMenu", async (_, _) => await PasteResourcesToProjectAsync(project.Id), Symbol.Paste);
             paste.IsEnabled = CanPasteResources(project.Id);
             menu.Items.Add(paste);
+            if (project.Id == LocalResourceLibrary.Core.ClotheslineProject.Id)
+            {
+                menu.Items.Add(MenuItem(_text["Clothesline"], "ProjectShowClotheslineMenu", (_, _) => SendClothesline("--show")));
+                menu.Items.Add(MenuItem(Label("晾衣绳设置", "Clothesline settings"), "ProjectClotheslineSettingsMenu", (_, _) => SendClothesline("--settings")));
+                menu.ShowAt(NavigationList, new FlyoutShowOptions { Position = e.GetPosition(NavigationList) });
+                return;
+            }
             menu.Items.Add(new MenuFlyoutSeparator());
             menu.Items.Add(MenuItem(_text[project.IsPinned ? "UnpinProject" : "PinProject"], "ProjectPinMenu",
                 async (_, _) => await ToggleProjectPinAsync(project)));

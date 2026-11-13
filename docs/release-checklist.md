@@ -66,3 +66,11 @@ This is a personal-use project. Agents do not perform visual review or screensho
 - [ ] Compare notices with the actual packaged dependencies and preserve included license files.
 - [ ] Confirm source/release archives contain no local databases, private paths, credentials, editor state, or unrelated artifacts.
 - [ ] Document failed or unverified checks alongside the release.
+
+## Desktop clothesline
+
+- [ ] ClotheslineChecks and ClotheslineUiChecks pass; record whether native Explorer drag tests were performed.
+- [ ] Release includes clothesline/LocalResourceLibrary.Clothesline.exe and the Windows Desktop runtime.
+- [ ] Source archive includes the companion, ClotheslineChecks, and ClotheslineUiChecks projects.
+- [ ] Fixed collection, duplicates, membership-only removal, restart and main-window draft preservation are covered.
+- [ ] Report tested DPI/monitor conditions and remaining native-application limits honestly.

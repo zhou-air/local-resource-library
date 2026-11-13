@@ -151,6 +151,7 @@ public sealed partial class MainWindow
             e.Cancel = true;
             return;
         }
+        if (project.Id == ClotheslineProject.Id) { e.Cancel = true; return; }
         _draggedProject = project;
         e.Data.SetData(ProjectDragFormat, project.Id);
         e.Data.RequestedOperation = DataPackageOperation.Move;
@@ -175,14 +176,14 @@ public sealed partial class MainWindow
             if (point.Y >= top && point.Y < top + container.ActualHeight)
             {
                 if (entry.IsGroup || entry.Id == "@unassigned") return new(entry, false, true, container);
-                return entry.IsProject && entry.IsPinned == _draggedProject.IsPinned && entry.Id != _draggedProject.Id
+                return entry.IsProject && entry.Id != ClotheslineProject.Id && entry.IsPinned == _draggedProject.IsPinned && entry.Id != _draggedProject.Id
                     ? new(entry, point.Y >= top + container.ActualHeight / 2, false, container) : null;
             }
             if (point.Y >= top + container.ActualHeight) { last = entry; lastContainer = container; }
         }
         if (last == null || lastContainer == null) return null;
         if (last.IsGroup || last.Id == "@unassigned") return new(last, false, true, lastContainer);
-        return last.IsProject && last.IsPinned == _draggedProject.IsPinned && last.Id != _draggedProject.Id
+        return last.IsProject && last.Id != ClotheslineProject.Id && last.IsPinned == _draggedProject.IsPinned && last.Id != _draggedProject.Id
             ? new(last, true, false, lastContainer) : null;
     }
 

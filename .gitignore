@@ -24,6 +24,8 @@ explorer-settings.json
 explorer-settings.json.tmp
 lan-preview-settings.json
 lan-preview-settings.json.tmp
+clothesline-settings.json
+clothesline-settings.json.tmp
 
 # Local credentials
 .env

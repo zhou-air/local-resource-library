@@ -14,7 +14,8 @@ The file system or website owns the actual resource. `Item` owns its logical con
 
 | Project | Responsibility |
 | --- | --- |
-| `src/LocalResourceLibrary.WinUI` | The desktop frontend: WinUI 3 window, localized strings, dialogs, pickers, drag and drop, resource browsing, startup, and local UI settings |
+| `src/LocalResourceLibrary.WinUI` | The main desktop frontend: WinUI 3 window, localized strings, dialogs, pickers, drag and drop, resource browsing, startup, and local UI settings |
+| `src/LocalResourceLibrary.Clothesline` | Transparent WPF companion; native OLE drag/drop, top-edge trigger, hotkey, same-user IPC and Core-backed shelf |
 | `src/LocalResourceLibrary.Core` | Models, SQLite persistence, local search, item/project relationships, resource operations, and a Windows platform adapter |
 | `src/LocalResourceLibrary.Lan` | In-process ASP.NET Core receiver, authorized SSE stream, temporary send grants and read-only browser-native previews through Core Item IDs |
 | `src/LocalResourceLibrary.Mcp` | Independent .NET 10 official-SDK stdio server; delegates all writes to Core, without WinUI, network listeners, content parsing, or background scanning |
@@ -27,7 +28,8 @@ The file system or website owns the actual resource. `Item` owns its logical con
 | `tests/LocalResourceLibrary.McpChecks` | Real stdio client/server integration including three types, protocol discovery, permissions, batches, concurrent clients and file identity recovery |
 | `scripts/publish-mcp.ps1` | Standalone self-contained MCP output under artifacts, with actual-path Codex configuration and dependency notices |
 | `tests/LocalResourceLibrary.LanChecks` | Isolated HTTP checks for pairing, SSE, reconnect snapshots, preview formats, relative assets, identity, deletion and access boundaries |
-| `LocalResourceLibrary.WinUI.slnx` | Solution containing WinUI, Core, LAN, MCP and all seven check projects |
+| `tests/LocalResourceLibrary.ClotheslineChecks` | Fixed project, duplicate-safe mounts, reference-only removal, concurrency and restart checks |
+| `LocalResourceLibrary.WinUI.slnx` | Solution containing WinUI, WPF companion, Core, LAN, MCP and all eight check projects |
 
 The UI invokes Core operations rather than embedding database statements in event handlers. `ISearchProvider` separates text search; `IResourcePlatform` separates Windows file and shell operations so checks can substitute a platform adapter. Neither extension changes item identity or membership.
 
@@ -95,7 +97,7 @@ Core provides atomic `AddResource`, `PatchResourceMetadata`, `PatchProject`, `Ch
 
 Batch previews do not write the database. A random process-local token binds 1–100 immutable patches and expected resource snapshots, expires after ten minutes and is consumed once. Committing requires explicit startup opt-in and client-side user confirmation; a token itself is not evidence of human approval. Core compares the expected context inside the write transaction and commits all patches or returns item-specific failures without writing any. No deletion tool is exposed. See [MCP integration](mcp.md).
 
-WinUI reloads shared metadata with Refresh resources and status / F5, retaining existing unsaved-edit choices. Its immutable draft baseline feeds `ApplyResourceEdit`, which checks edited fields for conflicts and applies only changed fields and membership deltas in one transaction. Agent changes to unrelated fields/associations survive UI saves. Same-field conflicts reject saving and retain the local draft. Project renaming patches only the name and preserves external description changes. No file-system watcher is added.
+WinUI reloads shared metadata with Refresh resources and status / F5, retaining existing unsaved-edit choices. Its immutable draft baseline feeds `ApplyResourceEdit`, which checks edited fields for conflicts and applies only changed fields and membership deltas in one transaction. Agent changes to unrelated fields/associations survive UI saves. Same-field conflicts reject saving and retain the local draft. Project renaming patches only the name and preserves external description changes. The clothesline uses bounded metadata polling; main-window automatic refresh waits while there are unsaved edits. No file-system watcher is added.
 
 The application registers a native notification-area icon at startup. A hidden top-level Win32 window receives icon callbacks and the `TaskbarCreated` broadcast to re-register the icon after Explorer restarts. Closing the WinUI window cancels destruction and hides it, retaining drafts and operations. Tray exit uses the existing unsaved-edits flow before closing the window, removing the icon and releasing the library lock. A second launch posts a restore message to the existing tray window for that data directory.
 
@@ -120,3 +122,8 @@ The self-contained WinUI distribution includes the ASP.NET Core runtime and Kest
 ## Resource interactions and session history
 
 WinUI sends stable Item ID batches to Core for logical copy/move and membership changes. External clipboard paths and URLs use one atomic ImportReferences transaction. Session history is opt-in on the UI service, bounded to 100 commands, and stores logical row deltas including parent/dependency restoration; MCP uses the same mutation APIs without a separate history stack. Undo/redo checks conflicts before restoring and never performs file-system actions. ResourceInteractionChecks covers batch rollback, identity, multi-project membership, clipboard parsing and history safety.
+
+
+## Desktop clothesline
+
+See [the implementation and data contract](clothesline.md). The schema remains at version 5. A reserved Project ID and additive protection triggers provide a fixed virtual collection using existing ProjectItem memberships. No physical resource is copied or moved. The WPF companion is separate from WinUI, uses the same Core and database, and exits with its owning library process. Shared shelf metadata is polled; the main window defers refresh while a draft is dirty. The main notification-area icon controls both surfaces.

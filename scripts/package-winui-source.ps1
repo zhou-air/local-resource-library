@@ -94,7 +94,7 @@ foreach ($rule in $folderRules) {
     $fullPath.Substring($repositoryPrefix.Length)
 })
 [Array]::Sort($relativePaths, [System.StringComparer]::Ordinal)
-foreach ($requiredPath in @('LocalResourceLibrary.WinUI.slnx', 'src\LocalResourceLibrary.WinUI\LocalResourceLibrary.WinUI.csproj', 'src\LocalResourceLibrary.WinUI\Localization\Localizer.cs', 'src\LocalResourceLibrary.WinUI\Services\SettingsStore.cs', 'src\LocalResourceLibrary.WinUI\Services\ErrorText.cs', 'src\LocalResourceLibrary.Core\LocalResourceLibrary.Core.csproj', 'src\LocalResourceLibrary.Lan\LocalResourceLibrary.Lan.csproj')) {
+foreach ($requiredPath in @('LocalResourceLibrary.WinUI.slnx', 'src\LocalResourceLibrary.WinUI\LocalResourceLibrary.WinUI.csproj', 'src\LocalResourceLibrary.WinUI\Localization\Localizer.cs', 'src\LocalResourceLibrary.WinUI\Services\SettingsStore.cs', 'src\LocalResourceLibrary.WinUI\Services\ErrorText.cs', 'src\LocalResourceLibrary.Core\LocalResourceLibrary.Core.csproj', 'src\LocalResourceLibrary.Lan\LocalResourceLibrary.Lan.csproj', 'src\LocalResourceLibrary.Clothesline\LocalResourceLibrary.Clothesline.csproj', 'tests\LocalResourceLibrary.ClotheslineChecks\LocalResourceLibrary.ClotheslineChecks.csproj')) {
     if ($requiredPath -notin $relativePaths) { throw "Required source file is missing: $requiredPath" }
 }
 

@@ -11,6 +11,7 @@
     <Compile Include="../../src/LocalResourceLibrary.WinUI/Services/ExplorerPreferences.cs" Link="ExplorerPreferences.cs" />
     <Compile Include="../../src/LocalResourceLibrary.WinUI/Services/ResourceEditDraft.cs" Link="ResourceEditDraft.cs" />
     <Compile Include="../../src/LocalResourceLibrary.Core/Models.cs" Link="Models.cs" />
+    <Compile Include="../../src/LocalResourceLibrary.Core/ClotheslineProject.cs" Link="ClotheslineProject.cs" />
     <Compile Include="../../src/LocalResourceLibrary.Core/ResourceMutations.cs" Link="ResourceMutations.cs" />
     <Compile Include="../../src/LocalResourceLibrary.Core/FileIdentity.cs" Link="FileIdentity.cs" />
     <Compile Include="../../src/LocalResourceLibrary.Core/ResourceUrls.cs" Link="ResourceUrls.cs" />

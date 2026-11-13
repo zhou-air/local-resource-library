@@ -70,6 +70,7 @@ public sealed partial class MainWindow : Window
         _tray.ExitRequested += () => DispatcherQueue.TryEnqueue(async () => await ExitFromTrayAsync());
         Closed += (_, _) => { _searchTimer.Stop(); _tray.Dispose(); };
         InitializeLanPreview();
+        InitializeClothesline();
     }
 
     private void UpdateTitleBar()
@@ -85,6 +86,7 @@ public sealed partial class MainWindow : Window
     {
         await RunAsync(() => { }, "Ready");
         await StartLanOnLoadAsync();
+        await StartClotheslineAsync();
     }
 
     private void Render(LibrarySnapshot snapshot, string? selectedId, bool preserveSelection = false)

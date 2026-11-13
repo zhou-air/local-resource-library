@@ -15,7 +15,9 @@ These notices apply to dependencies. Local Resource Library's original source co
 | Microsoft.Windows.SDK.BuildTools | 10.0.26100.9169 project reference | The restored build-tools package's SDK license is preserved by the publish script. It is a build dependency, not a separately required runtime installation. |
 | QRCoder | 1.7.0 | MIT; local pairing QR code generation. [Exact package](https://www.nuget.org/packages/QRCoder/1.7.0), [upstream license](https://github.com/Shane32/QRCoder/blob/v1.7.0/LICENSE.txt). The publish script collects the restored package license. |
 | .NET runtime | Exact versions recorded in the published `LocalResourceLibrary.WinUI.runtimeconfig.json` | The self-contained release includes the runtime. The publish script copies licenses and third-party notices from the exact restored runtime packs into release `docs/licenses/runtime/`. |
+| .NET Windows Desktop / WPF | Exact version in `clothesline/LocalResourceLibrary.Clothesline.runtimeconfig.json` | MIT and included runtime notices; self-contained transparent companion. [WPF source and license](https://github.com/dotnet/wpf). Runtime notices are packaged in `docs/licenses/runtime/`. |
 
+The clothesline companion independently implements interaction and visual ideas researched in Tendedero, Clothesline, DropShelf, and StashIt. No upstream source or brand assets are bundled. See [versioned research, authors, and license boundaries](docs/clothesline-references.md).
 
 NuGet versions above are taken from project references and resolved package metadata. Review these notices when dependencies change. Keep license and notice files with the complete distribution.
 

@@ -158,9 +158,11 @@ public sealed partial class MainWindow
             }
             var isMove = fromDrag ? move : payload.IsCut && !_completedCutTokens.Contains(payload.Token);
             ResourceReferenceResult? result = null;
-            if (!await RunAsync(() => result = _library.TransferResources(payload.ItemIds, projectId,
-                payload.SourceProjectId, isMove), checkPaths: false) || result == null) return;
-            if (!fromDrag && payload.IsCut)
+            var mounting = projectId == ClotheslineProject.Id;
+            if (!await RunAsync(() => result = mounting ? _library.MountClotheslineItems(payload.ItemIds) :
+                _library.TransferResources(payload.ItemIds, projectId, payload.SourceProjectId, isMove),
+                checkPaths: false) || result == null) return;
+            if (!fromDrag && payload.IsCut && !mounting)
             {
                 _completedCutTokens.Add(payload.Token);
                 _cutReferences = null;
@@ -200,7 +202,8 @@ public sealed partial class MainWindow
     private async Task ImportReferencesAsync(string[] targets, string? projectId)
     {
         ResourceImportResult? result = null;
-        if (await RunAsync(() => result = _library.ImportReferences(targets, projectId), checkPaths: false) && result != null)
+        if (await RunAsync(() => result = projectId == ClotheslineProject.Id ? _library.MountClotheslineReferences(targets) :
+            _library.ImportReferences(targets, projectId), checkPaths: false) && result != null)
             _vm.Status = _text.Format("AddResult", result.Added, result.Existing);
     }
 
@@ -240,10 +243,12 @@ public sealed partial class MainWindow
         ScheduleResourceGroupExpand(entry);
         var accepted = !_vm.IsBusy && !_dialogOpen && entry is { IsProject: true };
         // External Explorer drags always report Copy, including files cut in Explorer.
-        var moving = e.DataView.Contains(ResourceClipboard.ReferenceFormat) && IsShiftDrag(e) && _vm.CurrentProjectId != null;
+        var moving = entry?.Id != ClotheslineProject.Id && e.DataView.Contains(ResourceClipboard.ReferenceFormat) &&
+            IsShiftDrag(e) && _vm.CurrentProjectId != null;
         e.AcceptedOperation = accepted ? moving ? DataPackageOperation.Move : DataPackageOperation.Copy : DataPackageOperation.None;
         e.DragUIOverride.IsCaptionVisible = true;
-        e.DragUIOverride.Caption = accepted ? _text.Format(moving ? "DragMoveToProject" : "DragAddToProject", entry!.Name) : _text["DropChooseProject"];
+        e.DragUIOverride.Caption = accepted ? entry!.Id == ClotheslineProject.Id ? _text["MountClothesline"] :
+            _text.Format(moving ? "DragMoveToProject" : "DragAddToProject", entry.Name) : _text["DropChooseProject"];
         if (accepted && container != null)
         {
             var top = container.TransformToVisual(NavigationList).TransformPoint(new Point()).Y;

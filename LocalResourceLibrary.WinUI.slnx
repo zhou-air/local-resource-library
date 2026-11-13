@@ -4,12 +4,15 @@
   </Configurations>
   <Folder Name="/src/">
     <Project Path="src/LocalResourceLibrary.WinUI/LocalResourceLibrary.WinUI.csproj" />
+    <Project Path="src/LocalResourceLibrary.Clothesline/LocalResourceLibrary.Clothesline.csproj" />
     <Project Path="src/LocalResourceLibrary.Core/LocalResourceLibrary.Core.csproj" />
     <Project Path="src/LocalResourceLibrary.Lan/LocalResourceLibrary.Lan.csproj" />
     <Project Path="src/LocalResourceLibrary.Mcp/LocalResourceLibrary.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/LocalResourceLibrary.Checks/LocalResourceLibrary.Checks.csproj" />
+    <Project Path="tests/LocalResourceLibrary.ClotheslineChecks/LocalResourceLibrary.ClotheslineChecks.csproj" />
+    <Project Path="tests/LocalResourceLibrary.ClotheslineUiChecks/LocalResourceLibrary.ClotheslineUiChecks.csproj" />
     <Project Path="tests/LocalResourceLibrary.ExplorerChecks/LocalResourceLibrary.ExplorerChecks.csproj" />
     <Project Path="tests/LocalResourceLibrary.UrlChecks/LocalResourceLibrary.UrlChecks.csproj" />
     <Project Path="tests/LocalResourceLibrary.CoreConcurrencyChecks/LocalResourceLibrary.CoreConcurrencyChecks.csproj" />

@@ -42,7 +42,7 @@
     <StackPanel Orientation="Horizontal" Spacing="8">
      <Button x:Name="AddButton" IsEnabled="{Binding IsReady}" Content="{Binding Text[Add]}" Click="Add_Click" AutomationProperties.AutomationId="AddButton"/>
      <Button x:Name="SelectAllButton" IsEnabled="{Binding IsReady}" Content="{Binding Text[SelectAll]}" Click="SelectAll_Click" AutomationProperties.AutomationId="SelectAllButton"/>
-     <Button x:Name="DeleteResourcesButton" IsEnabled="{Binding CanDeleteResources}" Content="{Binding Text[DeleteResources]}" Click="DeleteResources_Click" AutomationProperties.AutomationId="DeleteResourcesButton"/>
+     <Button x:Name="DeleteResourcesButton" IsEnabled="{Binding CanDeleteResources}" Content="{Binding DeleteResourcesLabel}" Click="DeleteResources_Click" AutomationProperties.AutomationId="DeleteResourcesButton"/>
      <Button x:Name="UndoButton" Click="Undo_Click" IsEnabled="False" AutomationProperties.AutomationId="UndoButton" AutomationProperties.Name="{Binding Text[Undo]}"><FontIcon Glyph="&#xE7A7;" FontSize="16"/></Button>
      <Button x:Name="RedoButton" Click="Redo_Click" IsEnabled="False" AutomationProperties.AutomationId="RedoButton" AutomationProperties.Name="{Binding Text[Redo]}"><FontIcon Glyph="&#xE7A6;" FontSize="16"/></Button>
      <Button x:Name="RefreshButton" IsEnabled="{Binding IsReady}" Content="{Binding Text[Refresh]}" Click="Refresh_Click" AutomationProperties.AutomationId="RefreshButton"/>
@@ -50,7 +50,7 @@
      <Button x:Name="SortButton" IsEnabled="{Binding IsReady}" Click="Sort_Click" AutomationProperties.AutomationId="SortButton"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE8CB;" FontSize="14"/><TextBlock x:Name="SortButtonText"/><FontIcon Glyph="&#xE70D;" FontSize="10"/></StackPanel></Button>
      <Button x:Name="ViewButton" IsEnabled="{Binding IsReady}" Click="View_Click" AutomationProperties.AutomationId="ViewButton"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE8A9;" FontSize="14"/><TextBlock x:Name="ViewButtonText"/><FontIcon Glyph="&#xE70D;" FontSize="10"/></StackPanel></Button>
     </StackPanel>
-    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><Button x:Name="LanPreviewButton" Content="{Binding Text[LanPreview]}" IsEnabled="{Binding IsReady}" Click="LanPreview_Click" AutomationProperties.AutomationId="LanPreviewButton"/><Button x:Name="DetailsButton" Click="Details_Click" IsEnabled="{Binding HasSingleSelection}" AutomationProperties.AutomationId="DetailsButton"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE90F;" FontSize="14"/><TextBlock x:Name="DetailsButtonText"/></StackPanel></Button></StackPanel>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><Button x:Name="ClotheslineButton" Content="{Binding Text[Clothesline]}" Click="Clothesline_Click" AutomationProperties.AutomationId="ClotheslineButton"/><Button x:Name="LanPreviewButton" Content="{Binding Text[LanPreview]}" IsEnabled="{Binding IsReady}" Click="LanPreview_Click" AutomationProperties.AutomationId="LanPreviewButton"/><Button x:Name="DetailsButton" Click="Details_Click" IsEnabled="{Binding HasSingleSelection}" AutomationProperties.AutomationId="DetailsButton"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE90F;" FontSize="14"/><TextBlock x:Name="DetailsButtonText"/></StackPanel></Button></StackPanel>
    </Grid>
   </Border>
   <Grid x:Name="Body" Grid.Row="3" SizeChanged="Body_SizeChanged">

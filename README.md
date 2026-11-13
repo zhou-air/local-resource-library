@@ -4,11 +4,15 @@
 
 基于 WinUI 3 的 Windows 本地资源库：为文件、文件夹和网址添加别名、说明、笔记与项目归属，支持本地搜索、八种查看方式、自然排序和中英文界面。
 
-**文件仍保留在原来的位置。** 添加文件或文件夹保存绝对路径，并在 Windows 支持时保存文件的卷标识与 File ID，不复制、不移动文件，也不保存文件内容。网址使用同一个 Item 模型和 SQLite 资源库，保存 URL、说明及可选网站图标。资源记录有独立且永久的 Item ID，不以路径作为身份。同一个资源可属于多个逻辑项目，所有项目共用同一条资源记录。项目使用 WinUI 3 桌面界面。
+**文件仍保留在原来的位置。** 添加文件或文件夹保存绝对路径，并在 Windows 支持时保存文件的卷标识与 File ID，不复制、不移动文件，也不保存文件内容。网址使用同一个 Item 模型和 SQLite 资源库，保存 URL、说明及可选网站图标。资源记录有独立且永久的 Item ID，不以路径作为身份。同一个资源可属于多个逻辑项目，所有项目共用同一条资源记录。主资源库使用 WinUI 3；桌面晾衣绳由独立的 WPF 伴随程序提供。
 
 资源框选、批量拖拽、复制/剪切/粘贴与 100 步会话撤销已接入；使用方法见[资源交互说明](docs/resource-interactions.md)。
 
 电脑与平板连接同一局域网后，可右键 HTML、图片、PDF、文本或网址「发送到平板」。在工具栏打开「局域网预览」，扫描二维码或复制配对地址；平板接收页面实时追加链接，点击后由浏览器在原生新标签页打开。服务默认随应用启动，文件只在请求时读取。见[连接方法、访问边界与限制](docs/lan-preview.md)。
+
+## 桌面晾衣绳
+
+启动后，将文件或文件夹拖到主屏顶部，即可挂到透明晾衣绳；也可在资源库右键「挂到晾衣绳」。Ctrl+Alt+L 展开/收起，卡片可拖出到其他应用，取下只解除挂载。左侧固定「晾衣绳」与桌面同步，重启恢复。见[使用与架构](docs/clothesline.md)、[参考研究](docs/clothesline-references.md)和[实际验证](docs/clothesline-verification.md)。
 
 ## AI Agent / MCP 接入
 
@@ -127,9 +131,11 @@ dotnet run --project tests/LocalResourceLibrary.CoreConcurrencyChecks
 dotnet run --project tests/LocalResourceLibrary.McpChecks
 dotnet run --project tests/LocalResourceLibrary.ResourceInteractionChecks
 dotnet run --project tests/LocalResourceLibrary.LanChecks
+dotnet run --project tests/LocalResourceLibrary.ClotheslineChecks
+dotnet run --project tests/LocalResourceLibrary.ClotheslineUiChecks
 ```
 
-这七组检查覆盖核心行为、资源浏览模型、网址抓取及编辑草稿、共享数据库并发、真实 stdio MCP 协议、资源交互和局域网 HTTP 服务，不等于完整界面、真实平板连接、真实网站可用性或视觉验收。
+这九组检查覆盖核心行为、资源浏览模型、网址抓取及编辑草稿、共享数据库并发、真实 stdio MCP 协议、资源交互、局域网 HTTP 服务和晾衣绳挂载、展开状态、弹性计算及窗口行为，不等于完整界面、真实平板连接、真实网站可用性或视觉验收。晾衣绳另有原生拖放验证脚本，实际执行结果见对应验证记录。
 
 发布包含运行依赖的 Windows x64 版本：
 

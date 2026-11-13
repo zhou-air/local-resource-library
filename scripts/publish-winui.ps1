@@ -22,8 +22,13 @@ if ($SkipPublish) {
     Assert-DistPath $output
     & dotnet publish (Join-Path $projectRoot 'src/LocalResourceLibrary.WinUI/LocalResourceLibrary.WinUI.csproj') -c Release -r win-x64 --self-contained true '-p:Platform=x64' '-p:WindowsAppSDKSelfContained=true' '-p:DebugType=None' '-p:DebugSymbols=false' -o $output
     if ($LASTEXITCODE -ne 0) { throw 'WinUI publish failed; staging directory retained.' }
+    & dotnet publish (Join-Path $projectRoot 'src/LocalResourceLibrary.Clothesline/LocalResourceLibrary.Clothesline.csproj') -c Release -r win-x64 --self-contained true '-p:Platform=x64' '-p:DebugType=None' '-p:DebugSymbols=false' -o (Join-Path $output 'clothesline')
+    if ($LASTEXITCODE -ne 0) { throw 'Clothesline publish failed; staging directory retained.' }
 }
 if (-not (Test-Path -LiteralPath (Join-Path $output 'LocalResourceLibrary.WinUI.exe'))) { throw 'WinUI executable is missing.' }
+foreach ($requiredCompanion in @('LocalResourceLibrary.Clothesline.exe', 'PresentationFramework.dll', 'LocalResourceLibrary.Core.dll')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $output ('clothesline/' + $requiredCompanion)) -PathType Leaf)) { throw "Clothesline dependency is missing: $requiredCompanion" }
+}
 foreach ($requiredFile in @('LocalResourceLibrary.Lan.dll', 'Microsoft.AspNetCore.dll', 'Microsoft.AspNetCore.Server.Kestrel.Core.dll')) {
     if (-not (Test-Path -LiteralPath (Join-Path $output $requiredFile) -PathType Leaf)) {
         throw "The self-contained LAN service dependency is missing: $requiredFile"
@@ -68,6 +73,14 @@ if ('Microsoft.AspNetCore.App' -notin @($runtimeConfig.runtimeOptions.includedFr
 foreach ($framework in $runtimeConfig.runtimeOptions.includedFrameworks) {
     $runtimePack = @($packageRoots | ForEach-Object { Join-Path $_ ($framework.name.ToLowerInvariant() + '.runtime.win-x64/' + $framework.version) }) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     if (-not $runtimePack) { throw "Runtime notices pack not found: $($framework.name) $($framework.version)" }
+    $noticeDirectory = Join-Path $docsDestination ('licenses/runtime/' + $framework.name)
+    New-Item -ItemType Directory -Path $noticeDirectory -Force | Out-Null
+    foreach ($notice in Get-ChildItem -LiteralPath $runtimePack -File | Where-Object { $_.Name -match '^(LICENSE|THIRD.PARTY.NOTICES)' }) { Copy-Item -LiteralPath $notice.FullName -Destination $noticeDirectory -Force }
+}
+$companionRuntime = Get-Content -LiteralPath (Join-Path $output 'clothesline/LocalResourceLibrary.Clothesline.runtimeconfig.json') -Raw | ConvertFrom-Json
+foreach ($framework in $companionRuntime.runtimeOptions.includedFrameworks) {
+    $runtimePack = @($packageRoots | ForEach-Object { Join-Path $_ ($framework.name.ToLowerInvariant() + '.runtime.win-x64/' + $framework.version) }) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if (-not $runtimePack) { throw "Companion runtime notices pack not found: $($framework.name) $($framework.version)" }
     $noticeDirectory = Join-Path $docsDestination ('licenses/runtime/' + $framework.name)
     New-Item -ItemType Directory -Path $noticeDirectory -Force | Out-Null
     foreach ($notice in Get-ChildItem -LiteralPath $runtimePack -File | Where-Object { $_.Name -match '^(LICENSE|THIRD.PARTY.NOTICES)' }) { Copy-Item -LiteralPath $notice.FullName -Destination $noticeDirectory -Force }

@@ -391,6 +391,7 @@ public sealed partial class LibraryService
         Write((connection, transaction) =>
         {
             RequireProject(connection, transaction, id);
+            ProtectClotheslineProject(id, name: name);
             EnsureProjectNameAvailable(connection, transaction, name, id);
             Execute(connection, transaction, "UPDATE Project SET name=$name,name_key=$key,description=$description WHERE id=$id;",
                 ("$id", id), ("$name", name), ("$key", name.ToUpperInvariant()), ("$description", description ?? ""));
@@ -416,6 +417,7 @@ public sealed partial class LibraryService
                 throw new InvalidOperationException("项目已被其他进程修改，请刷新后重试。");
             var newName = name ?? current.Name;
             var newGroupId = clearGroup ? null : groupId ?? current.GroupId;
+            ProtectClotheslineProject(id, name: newName, groupId: newGroupId);
             if (groupId != null) RequireProjectGroup(connection, transaction, groupId);
             var newOrder = newGroupId != current.GroupId && !current.IsPinned
                 ? NextProjectOrder(connection, transaction, false, newGroupId) : current.SortOrder;
@@ -434,6 +436,7 @@ public sealed partial class LibraryService
     public void SetProjectPinned(string id, bool pinned) => Write((connection, transaction) =>
     {
         var current = ReadProject(connection, transaction, id) ?? throw new KeyNotFoundException("项目不存在。");
+        ProtectClotheslineProject(id, pinned: pinned);
         if (current.IsPinned == pinned) return;
         Execute(connection, transaction, """
             UPDATE Project SET is_pinned=$pinned,sort_order=$order WHERE id=$id;
@@ -447,10 +450,14 @@ public sealed partial class LibraryService
         var projects = ReadSnapshot(connection, transaction).Projects;
         var source = projects.FirstOrDefault(project => project.Id == id) ?? throw new KeyNotFoundException("项目不存在。");
         var target = projects.FirstOrDefault(project => project.Id == targetId) ?? throw new KeyNotFoundException("项目不存在。");
+        ProtectClotheslineProject(id, move: id != targetId);
+        if (id != targetId && ClotheslineProject.Is(target))
+            throw new InvalidOperationException("不能以固定晾衣绳项目作为排序目标。");
         if (source.IsPinned != target.IsPinned) throw new InvalidOperationException("只能在同一置顶分组内排序。");
         if (id == targetId) return;
         var group = projects.Where(project => project.IsPinned == source.IsPinned &&
-            (source.IsPinned || project.GroupId == target.GroupId) && project.Id != id).ToList();
+            (source.IsPinned || project.GroupId == target.GroupId) && project.Id != id &&
+            !ClotheslineProject.Is(project)).ToList();
         if (!source.IsPinned && source.GroupId != target.GroupId)
             Execute(connection, transaction, "UPDATE Project SET group_id=$group WHERE id=$id;",
                 ("$group", target.GroupId), ("$id", id));
@@ -464,6 +471,7 @@ public sealed partial class LibraryService
     public void MoveProjectToGroup(string id, string? groupId) => Write((connection, transaction) =>
     {
         var current = ReadProject(connection, transaction, id) ?? throw new KeyNotFoundException("项目不存在。");
+        ProtectClotheslineProject(id, groupId: groupId);
         if (groupId != null) RequireProjectGroup(connection, transaction, groupId);
         if (current.GroupId == groupId) return;
         Execute(connection, transaction, "UPDATE Project SET group_id=$group,sort_order=$order WHERE id=$id;",
@@ -474,6 +482,7 @@ public sealed partial class LibraryService
     public void DeleteProject(string id) => Write((connection, transaction) =>
     {
         RequireProject(connection, transaction, id);
+        ProtectClotheslineProject(id, delete: true);
         Execute(connection, transaction, "DELETE FROM Project WHERE id=$id;", ("$id", id));
     });
 
@@ -796,6 +805,8 @@ public sealed partial class LibraryService
 
     private static void EnsureProjectNameAvailable(SqliteConnection connection, SqliteTransaction transaction, string name, string? exceptId = null)
     {
+        if (name == ClotheslineProject.Name && exceptId != ClotheslineProject.Id)
+            throw new InvalidOperationException("“晾衣绳”是固定系统项目的保留名称，请使用其他项目名称。");
         var id = Scalar(connection, transaction, "SELECT id FROM Project WHERE name_key=$key;", ("$key", name.ToUpperInvariant())) as string;
         if (id != null && id != exceptId) throw new InvalidOperationException("已存在同名项目。");
     }

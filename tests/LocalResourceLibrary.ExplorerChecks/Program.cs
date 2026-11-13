@@ -13,6 +13,7 @@ internal static class Program
         (string Name, Action Run)[] checks =
         [
             ("Project navigation preserves stored order and exposes pin state", ProjectNavigation),
+            ("Clothesline is a unique fixed entry and removal preserves other project navigation", ClotheslineNavigation),
             ("Groups separate pins, preserve project identity and remember collapse by group ID", GroupNavigation),
             ("Alias defaults to original name without creating unsaved changes", AliasDefault),
             ("System display language selects Chinese or English fallback", SystemLanguage),
@@ -59,6 +60,27 @@ internal static class Program
         Equal(Visibility.Collapsed, vm.Navigation[0].PinVisibility);
         Equal(Visibility.Visible, vm.Navigation[4].PinVisibility);
         Equal(Visibility.Collapsed, vm.Navigation[7].PinVisibility);
+    }
+
+    private static void ClotheslineNavigation()
+    {
+        using var fixture = new Fixture();
+        var vm = fixture.Model;
+        var shelf = new Project(ClotheslineProject.Id, ClotheslineProject.Name, "", true, -1);
+        var work = new Project("work", "Work", "", true);
+        var item = Missing("shelf.txt") with { Projects = [shelf, work] };
+        vm.Load(new([item], [work, shelf]));
+        Equal(1, vm.Navigation.Count(entry => entry.Id == shelf.Id));
+        Equal(shelf.Id, vm.Navigation[3].Id);
+        Equal("work", vm.Navigation.Last(entry => entry.IsProject).Id);
+        vm.NavigationId = shelf.Id;
+        vm.Filter();
+        Equal(1, vm.Rows.Count);
+        Equal(vm.Text["UnmountClothesline"], vm.DeleteResourcesLabel);
+        vm.Load(new([item with { Projects = [work] }], [work, shelf]));
+        Equal(0, vm.Rows.Count);
+        Equal(0, vm.Navigation.Single(entry => entry.Id == shelf.Id).Count);
+        Equal(1, vm.Navigation.Single(entry => entry.Id == work.Id).Count);
     }
 
     private static void GroupNavigation()

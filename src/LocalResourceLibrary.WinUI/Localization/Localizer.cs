@@ -16,6 +16,12 @@ public sealed class Localizer(string language) : INotifyPropertyChanged
     public string Format(string key, params object[] values) => string.Format(this[key], values);
     private static readonly Dictionary<string, (string Zh, string En)> Strings = new()
     {
+        ["Clothesline"] = ("晾衣绳", "Clothesline"),
+        ["MountClothesline"] = ("挂到晾衣绳", "Hang on clothesline"),
+        ["UnmountClothesline"] = ("从晾衣绳取下", "Take off clothesline"),
+        ["ClotheslineMounted"] = ("已挂到晾衣绳", "Hung on the clothesline"),
+        ["ClotheslineUnmounted"] = ("已从晾衣绳取下；原文件和其他收藏保持不变", "Taken off the clothesline; original files and other memberships are preserved"),
+        ["ClotheslineUnavailable"] = ("晾衣绳暂不可用：", "Clothesline unavailable:"),
         ["SendToTablet"] = ("发送到平板", "Send to tablet"),
         ["LanPreview"] = ("局域网预览", "LAN preview"),
         ["LanRunning"] = ("服务运行中 · {0} 个接收页面已连接", "Service running · {0} receiver page(s) connected"),

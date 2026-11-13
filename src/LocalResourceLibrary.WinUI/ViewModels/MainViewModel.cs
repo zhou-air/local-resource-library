@@ -329,6 +329,7 @@ public sealed class MainViewModel : Observable
     public string SaveState => Text[IsDirty ? "Unsaved" : "Saved"];
     private void NotifyDirty() { Notify(nameof(IsDirty)); Notify(nameof(SaveState)); }
     public string? CurrentProjectId => Snapshot.Projects.FirstOrDefault(p => p.Id == NavigationId)?.Id;
+    public string DeleteResourcesLabel => Text[CurrentProjectId == ClotheslineProject.Id ? "UnmountClothesline" : "DeleteResources"];
     /// <summary>Call before an explicit refresh to read current dates and sizes again.</summary>
     public void InvalidateFileMetadata() => _metadata.Clear();
 
@@ -361,16 +362,20 @@ public sealed class MainViewModel : Observable
         Navigation.Add(new("@all", Text["All"], snapshot.Items.Count, false));
         Navigation.Add(new("@recent", Text["Recent"], snapshot.Items.Count(i => i.LastOpenedAt != null), false));
         Navigation.Add(new("@missing", Text["Missing"], snapshot.Items.Count(i => i.IsMissing), false));
+        var clothesline = snapshot.Projects.FirstOrDefault(ClotheslineProject.Is);
+        if (clothesline != null)
+            Navigation.Add(new(clothesline.Id, Text["Clothesline"],
+                snapshot.Items.Count(i => i.Projects.Any(p => p.Id == clothesline.Id)), true, true));
         void AddProjects(IEnumerable<Project> projects)
         {
             foreach (var project in projects.OrderBy(project => project.SortOrder).ThenBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase))
                 Navigation.Add(new(project.Id, project.Name, snapshot.Items.Count(i => i.Projects.Any(p => p.Id == project.Id)),
                     true, project.IsPinned, project.Color, project.GroupId));
         }
-        if (snapshot.Projects.Any(project => project.IsPinned))
+        if (snapshot.Projects.Any(project => project.IsPinned && !ClotheslineProject.Is(project)))
         {
             Navigation.Add(new("@pinned", Text["PinnedProjects"], 0, false));
-            AddProjects(snapshot.Projects.Where(project => project.IsPinned));
+            AddProjects(snapshot.Projects.Where(project => project.IsPinned && !ClotheslineProject.Is(project)));
         }
         var groups = snapshot.ProjectGroups ?? [];
         foreach (var group in groups.OrderBy(group => group.SortOrder).ThenBy(group => group.Name, StringComparer.CurrentCultureIgnoreCase))
