@@ -26,6 +26,8 @@
     <Content Include="Assets\Library.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.5.1" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.9169" />
+    <PackageReference Include="QRCoder" Version="1.7.0" />
     <ProjectReference Include="..\LocalResourceLibrary.Core\LocalResourceLibrary.Core.csproj" />
+    <ProjectReference Include="..\LocalResourceLibrary.Lan\LocalResourceLibrary.Lan.csproj" />
   </ItemGroup>
 </Project>

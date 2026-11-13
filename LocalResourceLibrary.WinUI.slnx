@@ -5,6 +5,7 @@
   <Folder Name="/src/">
     <Project Path="src/LocalResourceLibrary.WinUI/LocalResourceLibrary.WinUI.csproj" />
     <Project Path="src/LocalResourceLibrary.Core/LocalResourceLibrary.Core.csproj" />
+    <Project Path="src/LocalResourceLibrary.Lan/LocalResourceLibrary.Lan.csproj" />
     <Project Path="src/LocalResourceLibrary.Mcp/LocalResourceLibrary.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -14,5 +15,6 @@
     <Project Path="tests/LocalResourceLibrary.CoreConcurrencyChecks/LocalResourceLibrary.CoreConcurrencyChecks.csproj" />
     <Project Path="tests/LocalResourceLibrary.McpChecks/LocalResourceLibrary.McpChecks.csproj" />
     <Project Path="tests/LocalResourceLibrary.ResourceInteractionChecks/LocalResourceLibrary.ResourceInteractionChecks.csproj" />
+    <Project Path="tests/LocalResourceLibrary.LanChecks/LocalResourceLibrary.LanChecks.csproj" />
   </Folder>
 </Solution>

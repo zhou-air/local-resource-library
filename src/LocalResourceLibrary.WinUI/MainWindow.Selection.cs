@@ -132,6 +132,7 @@ public sealed partial class MainWindow
         if (row != null && _vm.HasSingleSelection)
         {
             menu.Items.Add(MenuItem(_text["Open"], "ResourceOpenMenu", Open_Click, Symbol.OpenFile));
+            menu.Items.Add(MenuItem(_text["SendToTablet"], "ResourceSendToTabletMenu", SendToTablet_Click, Symbol.Send));
             if (row.IsUrl)
                 menu.Items.Add(MenuItem(_text["EditUrl"], "ResourceEditUrlMenu", EditUrl_Click, Symbol.Edit));
             else

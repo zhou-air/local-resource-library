@@ -72,7 +72,7 @@ foreach ($relativePath in $rootFiles) {
 }
 
 $folderRules = @(
-    @{ Name = 'src'; Extensions = @('.cs', '.csproj', '.xaml', '.resx', '.manifest', '.props', '.targets', '.json', '.md', '.txt', '.ico', '.png', '.svg') },
+    @{ Name = 'src'; Extensions = @('.cs', '.csproj', '.xaml', '.resx', '.manifest', '.props', '.targets', '.json', '.md', '.txt', '.ico', '.png', '.svg', '.html', '.css', '.js') },
     @{ Name = 'tests'; Extensions = @('.cs', '.csproj', '.xaml', '.resx', '.manifest', '.props', '.targets', '.json', '.md', '.txt') },
     @{ Name = 'scripts'; Extensions = @('.ps1', '.psm1', '.psd1', '.py', '.cmd', '.bat', '.sh', '.md') },
     @{ Name = 'docs'; Extensions = @('.md', '.txt', '.png', '.svg') }
@@ -94,7 +94,7 @@ foreach ($rule in $folderRules) {
     $fullPath.Substring($repositoryPrefix.Length)
 })
 [Array]::Sort($relativePaths, [System.StringComparer]::Ordinal)
-foreach ($requiredPath in @('LocalResourceLibrary.WinUI.slnx', 'src\LocalResourceLibrary.WinUI\LocalResourceLibrary.WinUI.csproj', 'src\LocalResourceLibrary.WinUI\Localization\Localizer.cs', 'src\LocalResourceLibrary.WinUI\Services\SettingsStore.cs', 'src\LocalResourceLibrary.WinUI\Services\ErrorText.cs', 'src\LocalResourceLibrary.Core\LocalResourceLibrary.Core.csproj')) {
+foreach ($requiredPath in @('LocalResourceLibrary.WinUI.slnx', 'src\LocalResourceLibrary.WinUI\LocalResourceLibrary.WinUI.csproj', 'src\LocalResourceLibrary.WinUI\Localization\Localizer.cs', 'src\LocalResourceLibrary.WinUI\Services\SettingsStore.cs', 'src\LocalResourceLibrary.WinUI\Services\ErrorText.cs', 'src\LocalResourceLibrary.Core\LocalResourceLibrary.Core.csproj', 'src\LocalResourceLibrary.Lan\LocalResourceLibrary.Lan.csproj')) {
     if ($requiredPath -notin $relativePaths) { throw "Required source file is missing: $requiredPath" }
 }
 

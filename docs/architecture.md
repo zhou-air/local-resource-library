@@ -14,8 +14,9 @@ The file system or website owns the actual resource. `Item` owns its logical con
 
 | Project | Responsibility |
 | --- | --- |
-| `src/LocalResourceLibrary.WinUI` | The only desktop frontend: WinUI 3 window, localized strings, dialogs, pickers, drag and drop, resource browsing, startup, and local UI settings |
+| `src/LocalResourceLibrary.WinUI` | The desktop frontend: WinUI 3 window, localized strings, dialogs, pickers, drag and drop, resource browsing, startup, and local UI settings |
 | `src/LocalResourceLibrary.Core` | Models, SQLite persistence, local search, item/project relationships, resource operations, and a Windows platform adapter |
+| `src/LocalResourceLibrary.Lan` | In-process ASP.NET Core receiver, authorized SSE stream, temporary send grants and read-only browser-native previews through Core Item IDs |
 | `src/LocalResourceLibrary.Mcp` | Independent .NET 10 official-SDK stdio server; delegates all writes to Core, without WinUI, network listeners, content parsing, or background scanning |
 | `tests/LocalResourceLibrary.Checks` | Executable core checks using temporary files and databases |
 | `tests/LocalResourceLibrary.ExplorerChecks` | Executable checks of browsing models, sorting, draft preservation, settings, and metadata; not a full UI test |
@@ -25,7 +26,8 @@ The file system or website owns the actual resource. `Item` owns its logical con
 | `tests/LocalResourceLibrary.CoreConcurrencyChecks` | Isolated concurrent startup/migration, partial patches, membership deltas, batch rollback and UI edit conflicts |
 | `tests/LocalResourceLibrary.McpChecks` | Real stdio client/server integration including three types, protocol discovery, permissions, batches, concurrent clients and file identity recovery |
 | `scripts/publish-mcp.ps1` | Standalone self-contained MCP output under artifacts, with actual-path Codex configuration and dependency notices |
-| `LocalResourceLibrary.WinUI.slnx` | Solution containing WinUI, Core, MCP and all six check projects |
+| `tests/LocalResourceLibrary.LanChecks` | Isolated HTTP checks for pairing, SSE, reconnect snapshots, preview formats, relative assets, identity, deletion and access boundaries |
+| `LocalResourceLibrary.WinUI.slnx` | Solution containing WinUI, Core, LAN, MCP and all seven check projects |
 
 The UI invokes Core operations rather than embedding database statements in event handlers. `ISearchProvider` separates text search; `IResourcePlatform` separates Windows file and shell operations so checks can substitute a platform adapter. Neither extension changes item identity or membership.
 
@@ -45,6 +47,7 @@ The WinUI project owns its localization, settings, and error-formatting code. Th
 - **Remove current memberships:** remove selected items from the current project in one transaction, keeping their records and other memberships.
 - **Search and browse:** filter library metadata, select a view mode, and sort by resource/file metadata.
 - **Open:** check physical paths and recover missing physical files by identity when possible; URLs go to the Windows default browser. Record a successful Windows handoff in the shared open history. The app cannot establish whether the external program then loads the resource successfully.
+- **Send to tablet:** send one registered Item ID to the in-process LAN service; append an in-memory record and grant without changing alias, description, note, memberships or open history. Sending may use Core's existing on-demand file-identity backfill and path recovery. The receiver links to an independent preview origin or the saved original HTTP/HTTPS URL, using native `target="_blank"` and `rel="noopener noreferrer"`.
 - **Detect missing:** check physical availability at the saved path and retain missing records. Status refresh does not recover relocated files or test website availability.
 
 Path-based deduplication does not identify every physical-file identity. Hard links, symbolic links, aliases for network locations, and externally changed paths can have different path representations.
@@ -63,7 +66,7 @@ When adding a physical file, the Windows adapter captures its volume GUID and Fi
 
 Open always checks the stored path first. If it is missing, the adapter uses native `OpenFileById` on the saved volume and verifies the recovered file's identity. A successful recovery updates the target path and its path key before shell opening. Item ID, alias, description, note, project memberships, creation time, and the stored file identity remain unchanged. Open count and last-opened time retain their normal successful-open behavior. Failed recovery marks the item Missing while retaining its context.
 
-Recovery is limited to physical files on the stored volume and runs only on user open. It does not scan directories or introduce FileSystemWatcher, background monitoring, startup services, USN Journal tracking, automatic folder-record rename tracking, or cross-volume tracking.
+Recovery is limited to physical files on the stored volume and runs on user open or an explicit resolving Core `GetResource` request, including MCP and LAN sends. Preview reads use non-resolving fresh Item lookups and require resending after a path change. Recovery does not scan directories or introduce FileSystemWatcher, background file monitoring, USN Journal tracking, automatic folder-record rename tracking, or cross-volume tracking. LAN preview additionally compares physical identities, so an existing old path reused by a different file is rejected instead of being served.
 
 ## Core operations not exposed by the current UI
 
@@ -92,13 +95,27 @@ Core provides atomic `AddResource`, `PatchResourceMetadata`, `PatchProject`, `Ch
 
 Batch previews do not write the database. A random process-local token binds 1–100 immutable patches and expected resource snapshots, expires after ten minutes and is consumed once. Committing requires explicit startup opt-in and client-side user confirmation; a token itself is not evidence of human approval. Core compares the expected context inside the write transaction and commits all patches or returns item-specific failures without writing any. No deletion tool is exposed. See [MCP integration](mcp.md).
 
-WinUI reloads shared metadata with Refresh resources and status / F5, retaining existing unsaved-edit choices. Its immutable draft baseline feeds `ApplyResourceEdit`, which checks edited fields for conflicts and applies only changed fields and membership deltas in one transaction. Agent changes to unrelated fields/associations survive UI saves. Same-field conflicts reject saving and retain the local draft. Project renaming patches only the name and preserves external description changes. No polling or file-system watcher is added.
+WinUI reloads shared metadata with Refresh resources and status / F5, retaining existing unsaved-edit choices. Its immutable draft baseline feeds `ApplyResourceEdit`, which checks edited fields for conflicts and applies only changed fields and membership deltas in one transaction. Agent changes to unrelated fields/associations survive UI saves. Same-field conflicts reject saving and retain the local draft. Project renaming patches only the name and preserves external description changes. No file-system watcher is added.
 
 The application registers a native notification-area icon at startup. A hidden top-level Win32 window receives icon callbacks and the `TaskbarCreated` broadcast to re-register the icon after Explorer restarts. Closing the WinUI window cancels destruction and hides it, retaining drafts and operations. Tray exit uses the existing unsaved-edits flow before closing the window, removing the icon and releasing the library lock. A second launch posts a restore message to the existing tray window for that data directory.
 
 ## Outside the current scope
 
-No content indexing, document parsing, content previews, AI, embeddings, tags, accounts, cloud sync, browser extension, browser-bookmark import, global shortcut window, automatic classification, or background network service. Future additions must respect the registered library's scope. Functional checks do not constitute native UI or visual acceptance.
+No content indexing, Office/CAD conversion, AI, embeddings, tags, accounts, cloud sync, browser extension, browser-bookmark import, global shortcut window, automatic classification, remote editing or web resource management. The LAN feature is limited to paired read-only browser previews. Functional checks do not constitute real-tablet, native UI or visual acceptance.
+
+## LAN receiver and preview
+
+WinUI owns one `LocalResourceLibrary.Lan` service instance using the existing `LibraryService`. It starts with the app, can be stopped and restarted from the desktop, survives hiding to the tray, and stops on actual application exit. MCP stays an independent stdio-only process. The LAN adapter adds no SQLite tables or resource database; each send appends a new in-memory entry, including repeat sends. Reconnection snapshots restore the current list. Clearing the list revokes its preview grants; restarting the service clears the session. Neither operation deletes library records or physical files.
+
+The .NET 10 Minimal API host binds two ports, `47842` for the receiver and `47843` for content, on loopback and current private IPv4 interfaces. Exact bound-IP Host checks and private remote-address checks constrain requests and DNS rebinding. Address refresh updates the bindings; a port conflict reports startup failure without adopting another process. Binding and serving errors must not prevent the desktop library or MCP from working. This is a local HTTP listener, not a separately installed Windows service or a public/cloud endpoint.
+
+A random persistent pairing token enters through the receiver URL fragment. The receiver saves it in localStorage, removes the fragment from the visible URL and uses explicit Authorization request headers for list, clear and streaming requests. There is no credential cookie, permissive CORS or browser-side database API. The receiver validates Origin on requests that carry it. Streaming SSE is consumed with fetch, enabling authorization headers and reconnect snapshots. The static page uses plain HTML, CSS and JavaScript without a frontend build toolchain.
+
+Each sent file gets a random temporary capability on the separate preview origin. Preview scripts cannot read the receiver's localStorage or authorization headers; response security headers and sandboxing further constrain active HTML. The preview handler re-fetches the Item ID, checks current identity against the stored/send identity and rejects missing, deleted or replaced items. It never accepts an arbitrary Windows path from the receiver. Core retains its existing locks and SQLite transaction behavior; requests do not share a raw database connection.
+
+HTML may read allowlisted static assets inside its containing directory and subdirectories. Canonicalization, segment checks and reparse-point rejection prevent parent traversal, junction and symbolic-link escapes; no directory listing is exposed. Root-relative server paths, dependencies in parent directories, and arbitrary server-side apps are outside scope. Files are streamed on demand with appropriate Content-Type, nosniff and restrictive response policies; text and Markdown remain plain text. URL entries use their saved HTTP/HTTPS address directly, without a website proxy or iframe.
+
+The self-contained WinUI distribution includes the ASP.NET Core runtime and Kestrel. `publish-winui.ps1` verifies their presence and copies notices from the resolved runtime packs. The source archive preserves web assets; no Python, Node.js, separate server, cloud dependency or background file scan is needed. See [usage and limitations](lan-preview.md).
 
 ## Resource interactions and session history
 

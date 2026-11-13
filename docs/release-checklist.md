@@ -9,11 +9,26 @@ This is a personal-use project. Agents do not perform visual review or screensho
 - [ ] On Windows with .NET 10 SDK, `dotnet build LocalResourceLibrary.WinUI.slnx -c Release -p:Platform=x64` succeeds.
 - [ ] `dotnet run --project tests/LocalResourceLibrary.Checks` succeeds; record its actual coverage.
 - [ ] `dotnet run --project tests/LocalResourceLibrary.ExplorerChecks` succeeds; model checks do not establish full UI coverage.
+- [ ] URL, CoreConcurrency, MCP, ResourceInteraction and LAN check projects succeed; record actual results without substituting HTTP tests for real-tablet acceptance.
 - [ ] `scripts/publish-winui.ps1 -Zip` produces a complete self-contained Windows x64 folder and ZIP.
+- [ ] The runtime includes `LocalResourceLibrary.Lan.dll`, ASP.NET Core and Kestrel; its runtime notices are included, with no separate server installation.
 - [ ] `scripts/package-winui-source.ps1` produces a WinUI-only source ZIP with a top-level folder and no generated caches, databases, local settings, or logs.
 - [ ] Build the extracted source ZIP from a short independent path.
 - [ ] Launch `LocalResourceLibrary.WinUI.exe` with an isolated `--data-dir`, then exit through its tray menu and reopen it to check persistence.
 - [ ] Check a Windows x64 machine without separately installed .NET or Windows App SDK runtimes before claiming clean-machine portability.
+
+## LAN send and read-only preview
+
+- [ ] Start the desktop app, confirm LAN service autostart and display the current private IPv4 pairing address; an occupied port fails clearly while the library remains usable.
+- [ ] On a real tablet on the same LAN, pair using the address or QR code, then send one resource from the Windows context menu.
+- [ ] Open HTML and nested relative CSS, JavaScript, image and font assets; original files remain unchanged. Parent-directory, absolute/root server paths and reparse escapes are blocked.
+- [ ] Send images, PDF, text/Markdown and an original HTTP/HTTPS URL; click links to open native new tabs while the receiver stays connected. Record browser-specific PDF behavior.
+- [ ] Send several items and repeat one; all records append. Refresh and reconnect the receiver to restore the current list, including items sent before connection.
+- [ ] Clear the list without deleting library data or originals; old file grants become unavailable while already loaded tabs remain open.
+- [ ] Move, replace or delete a temporary resource and delete its library record; requests recover the same file by identity when possible or fail, never serving a replacement at a stale path.
+- [ ] Reject missing/incorrect pairing tokens, foreign Origin, invalid Host, unsent resource IDs and arbitrary local paths. Verify preview-origin scripts cannot use receiver management endpoints.
+- [ ] Stop service and exit from the tray; listeners close. Hiding the window keeps service running. Restart clears temporary sends while pairing remains usable.
+- [ ] Refresh after a changed LAN address and connect with the new address. Confirm firewall and wireless client isolation behavior in the actual network; no automatic firewall changes are made.
 
 ## Resource workflow
 

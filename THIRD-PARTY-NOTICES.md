@@ -13,7 +13,9 @@ These notices apply to dependencies. Local Resource Library's original source co
 | SQLite native engine, provided through SQLitePCLRaw | As supplied by the package above | SQLite's upstream source is dedicated to the public domain. [Upstream notice](https://www.sqlite.org/copyright.html) |
 | Microsoft.WindowsAppSDK | 2.5.1 project reference | Windows App SDK and WinUI dependency licenses and notices are copied from the exact restored packages into release `docs/licenses/packages/`. See [WinUI dependency notices](docs/winui-third-party-notices.md). |
 | Microsoft.Windows.SDK.BuildTools | 10.0.26100.9169 project reference | The restored build-tools package's SDK license is preserved by the publish script. It is a build dependency, not a separately required runtime installation. |
+| QRCoder | 1.7.0 | MIT; local pairing QR code generation. [Exact package](https://www.nuget.org/packages/QRCoder/1.7.0), [upstream license](https://github.com/Shane32/QRCoder/blob/v1.7.0/LICENSE.txt). The publish script collects the restored package license. |
 | .NET runtime | Exact versions recorded in the published `LocalResourceLibrary.WinUI.runtimeconfig.json` | The self-contained release includes the runtime. The publish script copies licenses and third-party notices from the exact restored runtime packs into release `docs/licenses/runtime/`. |
+
 
 NuGet versions above are taken from project references and resolved package metadata. Review these notices when dependencies change. Keep license and notice files with the complete distribution.
 

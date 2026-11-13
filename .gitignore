@@ -22,6 +22,8 @@ settings.json
 settings.json.tmp
 explorer-settings.json
 explorer-settings.json.tmp
+lan-preview-settings.json
+lan-preview-settings.json.tmp
 
 # Local credentials
 .env

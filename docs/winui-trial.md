@@ -1,10 +1,12 @@
 # WinUI 3 使用说明
 
-日期：2026-10-09
+日期：2026-10-21
 
-本项目现仅保留 WinUI 3 桌面界面，使用同一个 Item 模型和 SQLite 核心登记本地文件、文件夹和网址。添加物理资源保存路径，并在 Windows 支持时保存文件的卷标识与 File ID，不复制、移动或保存文件内容；网址保存完整 URL 和可选网站图标，不保存网页正文。资源的永久 Item ID 与目标独立。[WinUI 3](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/) 是 Windows App SDK 提供的原生桌面 UI 框架。
+本项目使用 WinUI 3 桌面界面，通过同一个 Item 模型和 SQLite 核心登记本地文件、文件夹和网址。添加物理资源保存路径，并在 Windows 支持时保存文件的卷标识与 File ID，不复制、移动或保存文件内容；网址保存完整 URL 和可选网站图标，不保存网页正文。资源的永久 Item ID 与目标独立。[WinUI 3](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/) 是 Windows App SDK 提供的原生桌面 UI 框架。
 
 资源归属现通过拖拽、复制、剪切和粘贴管理，详情栏不再提供项目复选框。框选与撤销用法见[资源交互说明](resource-interactions.md)。
+
+工具栏「局域网预览」可查看服务状态、复制带配对信息的接收地址、扫码连接以及启停服务。服务默认随应用启动；右键单个 HTML、图片、PDF、文本或网址，选择「发送到平板」，平板接收页面实时显示可在浏览器新标签页打开的链接。没有设备连接时可先排队，重连恢复当前会话。见[完整连接方法与限制](lan-preview.md)。
 
 ## 启动与数据
 
@@ -16,7 +18,7 @@
 & .\LocalResourceLibrary.WinUI.exe --data-dir "D:\MyResourceLibrary"
 ```
 
-运行包采用自包含的完整目录形式，包含 .NET 和 Windows App SDK 运行依赖。请保留整个目录，不要只复制 EXE。发布方式见 [Microsoft 自包含部署说明](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/self-contained-deploy/deploy-self-contained-apps)。
+运行包采用自包含的完整目录形式，包含 .NET、ASP.NET Core 和 Windows App SDK 运行依赖，不需要单独安装服务器。请保留整个目录，不要只复制 EXE。发布方式见 [Microsoft 自包含部署说明](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/self-contained-deploy/deploy-self-contained-apps)。
 
 备份或恢复前请完全退出应用，再复制整个数据目录。资源本体需另行备份。删除程序文件夹不会自动删除资源库。
 
@@ -43,11 +45,11 @@
 
 文件在外部改名后，双击或点击「打开」会先检查原路径；原路径失效时，使用已保存的卷标识与 File ID 定位同一卷内的原文件，自动更新路径并打开。Item ID、别名、说明、笔记和项目归属保持不变。找不到文件时标记为「路径失效」，保留原有记录。「刷新资源和状态」只检查保存的路径，不触发此恢复。
 
-恢复仅针对物理文件，且只在打开时执行；不扫描目录，不使用 FileSystemWatcher、后台监控、启动服务或 USN Journal，不自动跟踪文件夹条目改名或跨卷移动。无法获取文件身份时，文件仍可按原路径正常打开，路径失效后则保留为「路径失效」。
+恢复仅针对物理文件，在打开、显式的 MCP 查询和局域网发送时按需执行；不扫描目录，不使用 FileSystemWatcher、文件后台监控或 USN Journal，不自动跟踪文件夹条目改名或跨卷移动。无法获取文件身份时，桌面仍可按原路径正常打开，路径失效后则保留为「路径失效」。局域网预览额外检查文件身份与访问边界，路径变化后需重新发送。
 
 右键项目可选择「重命名项目」，只修改库内项目名称，保留项目说明、资源归属和磁盘名称。
 
-启动后默认常驻右下角托盘，无需设置或新增按钮。点击窗口 × 隐藏窗口，未保存的编辑继续保留；点击托盘图标、右键「打开资源库」或再次启动程序均可恢复。右键托盘图标「退出资源库」才完全退出，有未保存修改时提示保存、放弃或取消。托盘图标可能显示在上箭头展开区域，排列位置由 Windows 管理。
+启动后默认常驻右下角托盘，无需设置或新增按钮。点击窗口 × 隐藏窗口，未保存的编辑和局域网接收服务继续保留；点击托盘图标、右键「打开资源库」或再次启动程序均可恢复。右键托盘图标「退出资源库」才完全退出并停止局域网服务，有未保存修改时提示保存、放弃或取消。托盘图标可能显示在上箭头展开区域，排列位置由 Windows 管理。
 
 项目属性支持编辑名称、说明、颜色和分组。项目和分组名称分别按大小写不敏感规则保持唯一，名称用于展示和查找；MCP 操作使用稳定 ID。暂不支持嵌套分组。当前界面尚未提供真实文件重命名和手动路径修复，Core 中保留相关接口。
 
@@ -92,6 +94,10 @@ dotnet build .\LocalResourceLibrary.WinUI.slnx -c Release -p:Platform=x64
 dotnet run --project tests/LocalResourceLibrary.Checks
 dotnet run --project tests/LocalResourceLibrary.ExplorerChecks
 dotnet run --project tests/LocalResourceLibrary.UrlChecks
+dotnet run --project tests/LocalResourceLibrary.CoreConcurrencyChecks
+dotnet run --project tests/LocalResourceLibrary.McpChecks
+dotnet run --project tests/LocalResourceLibrary.ResourceInteractionChecks
+dotnet run --project tests/LocalResourceLibrary.LanChecks
 ```
 
 发布完整运行目录和 ZIP：
@@ -108,8 +114,8 @@ dotnet run --project tests/LocalResourceLibrary.UrlChecks
 & .\scripts\package-winui-source.ps1
 ```
 
-输出为 `dist/LocalResourceLibrary-WinUI-trial-source.zip`，包含 WinUI、Core、三组检查、开发脚本和文档；不包含另一套桌面前端、发布程序或资源库数据。文件名保留原源码包名称，不代表提供其他前端。
+输出为 `dist/LocalResourceLibrary-WinUI-trial-source.zip`，包含 WinUI、Core、LAN、MCP、七组检查、开发脚本、Web 静态资源和文档；不包含另一套桌面前端、发布程序或资源库数据。文件名保留原源码包名称，不代表提供其他前端。
 
-三组检查覆盖核心行为、资源浏览模型和网址获取及编辑草稿；不等于完整界面、真实网站可用性或视觉验收。agent 完成任务后无需进行视觉校验、截图验收或外观巡检，只有用户明确要求时才执行；相关编译和功能检查仍需完成。
+七组检查覆盖核心行为、资源浏览模型、网址获取及编辑草稿、共享数据库并发、stdio MCP、资源交互与局域网 HTTP 服务；不等于完整界面、真实平板连接、真实网站可用性或视觉验收。agent 完成任务后无需进行视觉校验、截图验收或外观巡检，只有用户明确要求时才执行；相关编译和功能检查仍需完成。
 
 实际核验结果与未覆盖范围见 [核验记录](winui-verification.md)。项目原创源码采用 GPL-3.0-only，见 [LICENSE](../LICENSE)；依赖说明见 [WinUI 依赖许可](winui-third-party-notices.md)。

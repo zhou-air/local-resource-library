@@ -7,6 +7,17 @@ public static class ErrorText
 {
     private static readonly (string Chinese, string English)[] Messages =
     [
+        ("局域网服务启动失败。请检查端口是否被占用或网络是否可用。", "The LAN service could not start. Check whether its ports are in use and whether a network is available."),
+        ("局域网服务未启动，请先打开局域网预览。", "The LAN service is not running. Open LAN preview to start it."),
+        ("局域网服务已停止，请重新启动后发送。", "The LAN service has stopped. Start it again before sending."),
+        ("此文件类型暂不支持浏览器预览。支持 HTML、图片、PDF、文本和网址。", "This file type is not supported for browser preview. HTML, images, PDF, text and URLs are supported."),
+        ("文件夹暂不支持发送，请选择文件或网址。", "Folders cannot be sent yet. Choose a file or URL."),
+        ("资源已缺失或暂时无法访问。", "The resource is missing or temporarily unavailable."),
+        ("原路径的文件身份已变化，请重新检查资源。", "The file at the original path has changed. Check the resource again."),
+        ("资源路径已变化，请在电脑上重新发送。", "The resource path has changed. Send it again from the computer."),
+        ("原文件已被替换，请在电脑上重新发送。", "The original file was replaced. Send it again from the computer."),
+        ("局域网预览仅支持本机磁盘文件。", "LAN preview supports files on local disks only."),
+        ("此文件无法取得可靠的文件身份。局域网预览暂仅支持本机 NTFS/ReFS 文件。", "A reliable file identity is unavailable. LAN preview currently supports local NTFS/ReFS files only."),
         ("请输入完整的 HTTP 或 HTTPS 网址，不能包含控制字符或登录凭据。", "Enter a complete HTTP or HTTPS URL without control characters or embedded credentials."),
         ("网站图标必须为 PNG、JPEG、GIF 或 ICO 图片，且不超过 512 KB。", "The website icon must be PNG, JPEG, GIF or ICO and no larger than 512 KB."),
         ("此操作仅适用于网址资源。", "This operation is only available for URL resources."),

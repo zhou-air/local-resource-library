@@ -24,6 +24,11 @@ if ($SkipPublish) {
     if ($LASTEXITCODE -ne 0) { throw 'WinUI publish failed; staging directory retained.' }
 }
 if (-not (Test-Path -LiteralPath (Join-Path $output 'LocalResourceLibrary.WinUI.exe'))) { throw 'WinUI executable is missing.' }
+foreach ($requiredFile in @('LocalResourceLibrary.Lan.dll', 'Microsoft.AspNetCore.dll', 'Microsoft.AspNetCore.Server.Kestrel.Core.dll')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $output $requiredFile) -PathType Leaf)) {
+        throw "The self-contained LAN service dependency is missing: $requiredFile"
+    }
+}
 if ((Get-Item -LiteralPath $output).Attributes -band [System.IO.FileAttributes]::ReparsePoint) { throw 'Release output must not be a directory link.' }
 
 $docsDestination = Join-Path $output 'docs'
@@ -57,6 +62,9 @@ foreach ($library in $assets.libraries.PSObject.Properties) {
     }
 }
 $runtimeConfig = Get-Content -LiteralPath (Join-Path $output 'LocalResourceLibrary.WinUI.runtimeconfig.json') -Raw | ConvertFrom-Json
+if ('Microsoft.AspNetCore.App' -notin @($runtimeConfig.runtimeOptions.includedFrameworks | ForEach-Object { $_.name })) {
+    throw 'The release must include the ASP.NET Core runtime; a separate server installation must not be required.'
+}
 foreach ($framework in $runtimeConfig.runtimeOptions.includedFrameworks) {
     $runtimePack = @($packageRoots | ForEach-Object { Join-Path $_ ($framework.name.ToLowerInvariant() + '.runtime.win-x64/' + $framework.version) }) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     if (-not $runtimePack) { throw "Runtime notices pack not found: $($framework.name) $($framework.version)" }

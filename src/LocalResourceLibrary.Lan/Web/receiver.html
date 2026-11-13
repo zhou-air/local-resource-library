@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资源接收 · Resource receiver</title><link rel="stylesheet" href="/receiver.css"><script defer src="/receiver.js"></script></head>
+<body><main>
+  <header><div><p class="eyebrow">LOCAL RESOURCE LIBRARY</p><h1 id="title">资源接收</h1></div><button id="clear" disabled>清空列表</button></header>
+  <p id="status" role="status" aria-live="polite">正在连接…</p>
+  <p id="hint">在电脑资源库中右键文件或网址，选择「发送到平板」。点击链接会在浏览器新标签页打开。</p>
+  <section id="pairing" hidden><label for="token" id="pairLabel">请使用电脑「局域网预览」中的配对二维码或完整地址，也可输入配对令牌：</label><div class="pair"><input id="token" type="password" autocomplete="off" spellcheck="false"><button id="pair">连接</button></div></section>
+  <p id="empty">等待电脑发送资源。刷新页面后，当前会话的列表仍会保留。</p>
+  <ol id="resources" aria-label="已接收资源"></ol>
+  <footer><button id="reconnect">重新连接</button><button id="forget">解除本浏览器配对</button><p id="footerHint">可收藏此页面；电脑资源库需保持运行。清空列表只清除接收记录。</p></footer>
+</main></body></html>

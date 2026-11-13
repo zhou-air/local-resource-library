@@ -4,9 +4,11 @@
 
 A Windows local resource library built with WinUI 3. Add aliases, descriptions, notes, and project memberships to files, folders, and URLs, with local search, eight view modes, natural sorting, and Chinese/English UI.
 
-**Files stay where they are.** Adding a file or folder stores its absolute path and, when supported on Windows, its volume identity and File ID, without copying, moving, or storing its contents. URLs use the same Item model and SQLite library, with optional cached website icons. Each item has a permanent Item ID independent of its path. One resource can belong to several logical projects, all referencing the same item. WinUI 3 is the project's only desktop frontend.
+**Files stay where they are.** Adding a file or folder stores its absolute path and, when supported on Windows, its volume identity and File ID, without copying, moving, or storing its contents. URLs use the same Item model and SQLite library, with optional cached website icons. Each item has a permanent Item ID independent of its path. One resource can belong to several logical projects, all referencing the same item. WinUI 3 is the project’s desktop frontend.
 
 Resource marquee selection, batch drag/drop, Copy/Cut/Paste and 100-step session Undo/Redo share the existing Core service. See [resource interactions](docs/resource-interactions.md).
+
+On the same LAN, right-click a registered HTML, image, PDF, text file, or URL and choose **Send to tablet**. Open **LAN preview** in the toolbar to copy the pairing address or scan its QR code. The receiver adds links in real time; each click opens a native browser tab. The service starts with WinUI, reads files only on demand, and shares the existing Core. See [connection instructions and limitations](docs/lan-preview.md).
 
 ## AI agents and MCP
 
@@ -45,7 +47,7 @@ Use a 64-bit Windows 10 or Windows 11 desktop environment. Published releases in
 2. Open `LocalResourceLibrary.WinUI.exe`.
 3. Add files, folders, or URLs, describe them, and assign them to projects.
 
-No account is required. Startup and browsing make no background network requests; adding or editing a URL fetches optional website information. The app provides no cloud sync, telemetry, or background network service. External applications used to open resources may have their own network behavior.
+No account is required. The LAN receiver starts with the app, listens only on loopback and private IPv4 addresses, requires pairing, and can be stopped in LAN preview. There is no cloud sync or telemetry. Browsing does not fetch website metadata; adding or editing a URL can do so. Opened websites, external references within HTML, and external applications may make their own network requests.
 
 ### Common actions
 
@@ -115,9 +117,11 @@ dotnet run --project tests/LocalResourceLibrary.ExplorerChecks
 dotnet run --project tests/LocalResourceLibrary.UrlChecks
 dotnet run --project tests/LocalResourceLibrary.CoreConcurrencyChecks
 dotnet run --project tests/LocalResourceLibrary.McpChecks
+dotnet run --project tests/LocalResourceLibrary.ResourceInteractionChecks
+dotnet run --project tests/LocalResourceLibrary.LanChecks
 ```
 
-These five executable check projects cover Core behavior, browsing models, URL fetching/edit drafts, database concurrency and real stdio MCP calls. They do not establish complete UI, live website availability, or visual coverage.
+These seven executable check projects cover Core behavior, browsing models, URL fetching/edit drafts, database concurrency, real stdio MCP calls, resource interactions and LAN HTTP behavior. They do not establish complete UI, real-tablet connectivity, live website availability, or visual coverage.
 
 Publish a self-contained Windows x64 release:
 
@@ -137,15 +141,15 @@ The output is `dist/LocalResourceLibrary-WinUI-trial-source.zip`, with a contain
 
 This is a personal-use project. Agents do not need visual or screenshot review after completing tasks unless the user explicitly requests it. Relevant builds and functional checks still apply; see [project instructions (Chinese)](AGENTS.md).
 
-See the [usage guide (Chinese)](docs/winui-trial.md), [architecture](docs/architecture.md), [verification record (Chinese)](docs/winui-verification.md), [release checklist](docs/release-checklist.md), and [third-party notices](THIRD-PARTY-NOTICES.md).
+See the [usage guide (Chinese)](docs/winui-trial.md), [LAN preview guide (Chinese)](docs/lan-preview.md), [architecture](docs/architecture.md), [verification record (Chinese)](docs/winui-verification.md), [release checklist](docs/release-checklist.md), and [third-party notices](THIRD-PARTY-NOTICES.md).
 
 ## Scope and limitations
 
 The current WinUI frontend does not offer physical-file rename or manual path repair; these interfaces remain in Core. Project properties, groups, colors, rename, deletion, library-record deletion, multiple selection, and common context-menu actions are available. Project names and group names each remain unique under their existing case-insensitive rules, but names are only display and lookup values, never permanent identities. Groups cannot be nested. Deleting resource records removes their memberships in all projects. Deleting a project removes only that project and its memberships. Both preserve original files.
 
-WinUI recovery runs when a user opens a physical file; MCP get_resource can also explicitly use the same recovery logic and requires a usable Windows volume identity and File ID. If identity capture is unavailable, normal path-based opening still works; a missing path remains Missing. The app does not scan the file system or use FileSystemWatcher, background monitoring, startup services, or the USN Journal. It does not automatically track folder-item renames or cross-volume moves.
+WinUI recovery runs when a user opens a physical file; MCP get_resource and LAN sends can also use the same recovery logic and require a usable Windows volume identity and File ID. If identity capture is unavailable, normal desktop path-based opening still works; a missing path remains Missing. LAN preview adds identity and access-boundary checks, and changed paths require resending. The app does not scan the file system or use FileSystemWatcher, background file monitoring, or the USN Journal. It does not automatically track folder-item renames or cross-volume moves.
 
-Search uses library metadata only, without content indexing, AI, or embeddings. Content previews, tags, global hotkey search, cloud sync, accounts, browser extensions, automatic classification, and hosted network services are not implemented. URL collection does not import or modify browser bookmarks. The app is intended for one local user and supports multiple local AI clients sharing its library, without multi-machine shared databases or cross-device collaboration.
+Search uses library metadata only, without content indexing, AI, or embeddings. LAN preview supports browser-native formats; it does not convert Office or CAD files, expose a web file manager, or support HTML dependencies outside the file's directory. Tags, global hotkey search, cloud sync, accounts, browser extensions, and automatic classification are not implemented. URL collection does not import or modify browser bookmarks. The app supports one local user and multiple local AI clients sharing its library; the tablet receives links and read-only content, without a shared remote database or collaborative editing.
 
 The theme follows Windows light/dark settings, with no in-app theme switch. Mica availability depends on the operating system and settings. Application instructions and errors are available in Chinese and English; low-level Windows errors may use the operating system's language.
 

@@ -50,7 +50,7 @@
      <Button x:Name="SortButton" IsEnabled="{Binding IsReady}" Click="Sort_Click" AutomationProperties.AutomationId="SortButton"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE8CB;" FontSize="14"/><TextBlock x:Name="SortButtonText"/><FontIcon Glyph="&#xE70D;" FontSize="10"/></StackPanel></Button>
      <Button x:Name="ViewButton" IsEnabled="{Binding IsReady}" Click="View_Click" AutomationProperties.AutomationId="ViewButton"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE8A9;" FontSize="14"/><TextBlock x:Name="ViewButtonText"/><FontIcon Glyph="&#xE70D;" FontSize="10"/></StackPanel></Button>
     </StackPanel>
-    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><Button x:Name="DetailsButton" Click="Details_Click" IsEnabled="{Binding HasSingleSelection}" AutomationProperties.AutomationId="DetailsButton"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE90F;" FontSize="14"/><TextBlock x:Name="DetailsButtonText"/></StackPanel></Button></StackPanel>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><Button x:Name="LanPreviewButton" Content="{Binding Text[LanPreview]}" IsEnabled="{Binding IsReady}" Click="LanPreview_Click" AutomationProperties.AutomationId="LanPreviewButton"/><Button x:Name="DetailsButton" Click="Details_Click" IsEnabled="{Binding HasSingleSelection}" AutomationProperties.AutomationId="DetailsButton"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE90F;" FontSize="14"/><TextBlock x:Name="DetailsButtonText"/></StackPanel></Button></StackPanel>
    </Grid>
   </Border>
   <Grid x:Name="Body" Grid.Row="3" SizeChanged="Body_SizeChanged">
@@ -98,6 +98,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,22,0,0">
                       <Button Content="{Binding Text[Open]}" Click="Open_Click"/><Button Content="{Binding Text[OpenLocation]}" Click="Location_Click" Visibility="{Binding PhysicalVisibility}"/>
                     </StackPanel>
+                    <Button Content="{Binding Text[SendToTablet]}" Click="SendToTablet_Click" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.AutomationId="SendToTabletButton"/>
                     <TextBlock Text="{Binding Text[RealName]}" Style="{StaticResource FieldLabel}" Visibility="{Binding PhysicalVisibility}"/><TextBlock Text="{Binding Selected.RealName}" IsTextSelectionEnabled="True" TextWrapping="Wrap" FontSize="12" Visibility="{Binding PhysicalVisibility}"/>
                     <TextBlock Text="{Binding TargetLabel}" Style="{StaticResource FieldLabel}"/>
                     <TextBlock Text="{Binding Selected.Target}" IsTextSelectionEnabled="True" TextWrapping="Wrap" FontSize="12" Visibility="{Binding PhysicalVisibility}"/>

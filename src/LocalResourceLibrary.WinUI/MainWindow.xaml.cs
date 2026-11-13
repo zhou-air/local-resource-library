@@ -69,6 +69,7 @@ public sealed partial class MainWindow : Window
         _tray.RestoreRequested += () => DispatcherQueue.TryEnqueue(RestoreFromTray);
         _tray.ExitRequested += () => DispatcherQueue.TryEnqueue(async () => await ExitFromTrayAsync());
         Closed += (_, _) => { _searchTimer.Stop(); _tray.Dispose(); };
+        InitializeLanPreview();
     }
 
     private void UpdateTitleBar()
@@ -80,7 +81,11 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.ButtonInactiveForegroundColor = Root.ActualTheme == ElementTheme.Dark ? Colors.LightGray : Colors.DimGray;
     }
 
-    private async void Root_Loaded(object sender, RoutedEventArgs e) => await RunAsync(() => { }, "Ready");
+    private async void Root_Loaded(object sender, RoutedEventArgs e)
+    {
+        await RunAsync(() => { }, "Ready");
+        await StartLanOnLoadAsync();
+    }
 
     private void Render(LibrarySnapshot snapshot, string? selectedId, bool preserveSelection = false)
     {
@@ -472,7 +477,18 @@ public sealed partial class MainWindow : Window
     {
         RestoreFromTray();
         if (_vm.IsBusy || _dialogOpen) { _vm.Status = _text["BusyClose"]; return; }
-        if (await EnsureEditsAsync()) { _allowClose = true; Close(); }
+        if (await EnsureEditsAsync())
+        {
+            _vm.IsBusy = true;
+            try
+            {
+                await StopLanForExitAsync();
+                _allowClose = true;
+                Close();
+            }
+            catch (Exception exception) { await ShowErrorAsync(exception); }
+            finally { _vm.IsBusy = false; }
+        }
     }
 
     private void Window_Closing(AppWindow sender, AppWindowClosingEventArgs args)
