@@ -1,4 +1,7 @@
-# Local Resource Library
+# Local Resource Library – local Windows file, folder and URL organizer with MCP
+
+**Organize existing files and URLs without moving or copying them.** Manage project memberships, aliases, notes and resource metadata through WinUI 3 or a local stdio MCP server shared with AI agents.
+
 
 [简体中文](README.md)
 
@@ -9,6 +12,16 @@ A Windows local resource library built with WinUI 3. Add aliases, descriptions, 
 Resource marquee selection, batch drag/drop, Copy/Cut/Paste and 100-step session Undo/Redo share the existing Core service. See [resource interactions](docs/resource-interactions.md).
 
 On the same LAN, right-click a registered HTML, image, PDF, text file, or URL and choose **Send to tablet**. Open **LAN preview** in the toolbar to copy the pairing address or scan its QR code. The receiver adds links in real time; each click opens a native browser tab. The service starts with WinUI, reads files only on demand, and shares the existing Core. See [connection instructions and limitations](docs/lan-preview.md).
+
+## Frequently asked questions
+
+**Can I organize Windows files into multiple projects without moving them?** Yes. A registered resource has a permanent Item ID independent of its path, and one item can belong to multiple logical projects. Aliases are display names, not changes to physical filenames.
+
+**Can Codex or another AI agent search and manage these saved resources?** The independent stdio MCP server works against the same local SQLite library, with partial metadata edits and preview/confirmation for batch commits. See [MCP integration](docs/mcp.md).
+
+**Does it search full documents or use semantic AI search?** No. Search covers registered metadata such as alias, path, URL, description and notes. It does not scan or index file contents.
+
+**Can a tablet access saved resources?** The paired LAN receiver can receive temporary links and preview supported files or URLs. It is not cloud synchronization or a shared multi-user database; see [LAN preview and limits](docs/lan-preview.md).
 
 ## AI agents and MCP
 
