@@ -1,4 +1,7 @@
-# 本地资源库 · Local Resource Library
+# 本地资源库 · Local Resource Library – Windows 文件、网址与 MCP 资源管理
+
+**Local-first file, folder and URL organizer with MCP integration.** 为原有磁盘文件建立不搬移文件的逻辑项目、别名、笔记和本地索引，可与 AI Agent 共享资源元数据。
+
 
 [English](README.en.md)
 
@@ -15,6 +18,13 @@
 独立的 `LocalResourceLibrary.Mcp` 使用标准 stdio 协议，让 Codex 等客户端搜索和管理同一资源库中的文件、文件夹与网址，不需要启动 WinUI。支持局部元数据更新、逻辑项目和多项目归属；批量修改采用预览令牌、客户端确认和整批事务提交。
 
 运行 `powershell -ExecutionPolicy Bypass -File .\scripts\publish-mcp.ps1`，将生成目录中的 `codex-mcp.toml` 内容追加到 Codex 配置即可使用。完整配置、工具参数、并发边界和测试命令见 [MCP 接入说明](docs/mcp.md)。MCP 写入后，在 WinUI 点击「刷新资源和状态」或按 F5 加载变更；保存本地草稿时只更新实际编辑字段，同字段冲突会拒绝保存并保留草稿。
+
+## 常见使用场景
+
+- **不移动原文件，如何同时按多个项目管理同一份资料？** 建立资源记录和逻辑项目，同一 Item ID 可对应多个项目；别名、说明不改变真实文件名。
+- **Codex 等 AI Agent 能否查找并管理本地文件收藏？** 独立 stdio MCP 服务共用本地 SQLite 库，支持搜索、元数据补丁和确认后的批量修改，不要求启动桌面界面。
+- **支持全文或 AI 语义搜索吗？** 当前只检索已登记资源的路径、网址、别名、说明、笔记等元数据，不扫描文件内容，不使用向量检索。
+- **能否让平板访问资源？** 同一受控局域网可配对接收临时链接和浏览支持的文件类型；这不是云同步或多人远程资源库。
 
 ## 已提供的功能
 
